@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if member else 'Add' }} Member — {{ settings.gym_name if settings else 'Gym Management' }}{% endblock %}
+{% block page_title %}{{ 'Edit' if member else 'Add' }} Member{% endblock %}
+
+{% block content %}
+<div class="form-container fade-in-up">
+  <div class="form-header">
+    <h4><i class="fas fa-{{ 'user-edit' if member else 'user-plus' }}"></i> {{ 'Edit' if member else 'Add New' }} Member</h4>
+    <a href="{{ url_for('members') }}" class="btn btn-outline-custom btn-sm"><i class="fas fa-arrow-left"></i> Back</a>
+  </div>
+
+  <form method="POST" class="custom-form">
+    <div class="form-row">
+      <div class="form-group-custom">
+        <label>First Name <span class="required">*</span></label>
+        <input type="text" name="first_name" class="form-control-custom" value="{{ member.first_name if member else '' }}" required>
+      </div>
+      <div class="form-group-custom">
+        <label>Last Name <span class="required">*</span></label>
+        <input type="text" name="last_name" class="form-control-custom" value="{{ member.last_name if member else '' }}" required>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group-custom">
+        <label>Email</label>
+        <input type="email" name="email" class="form-control-custom" value="{{ member.email if member else '' }}">
+      </div>
+      <div class="form-group-custom">
+        <label>Phone</label>
+        <input type="tel" name="phone" class="form-control-custom" value="{{ member.phone if member else '' }}">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group-custom">
+        <label>Gender</label>
+        <select name="gender" class="form-select-custom">
+          <option value="">Select...</option>
+          <option value="Male" {% if member and member.gender == 'Male' %}selected{% endif %}>Male</option>
+          <option value="Female" {% if member and member.gender == 'Female' %}selected{% endif %}>Female</option>
+          <option value="Other" {% if member and member.gender == 'Other' %}selected{% endif %}>Other</option>
+        </select>
+      </div>
+      <div class="form-group-custom">
+        <label>Date of Birth</label>
+        <input type="date" name="date_of_birth" class="form-control-custom" value="{{ member.date_of_birth if member else '' }}">
+      </div>
+    </div>
+
+    <div class="form-group-custom">
+      <label>Address</label>
+      <textarea name="address" class="form-control-custom" rows="2">{{ member.address if member else '' }}</textarea>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group-custom">
+        <label>Membership Plan</label>
+        <select name="membership_plan_id" class="form-select-custom">
+          <option value="">No Plan</option>
+          {% for p in plans %}
+          <option value="{{ p.id }}" {% if member and member.membership_plan_id == p.id %}selected{% endif %}>{{ p.name }} ({{ p.price|fmt_currency }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group-custom">
+        <label>Assigned Trainer</label>
+        <select name="trainer_id" class="form-select-custom">
+          <option value="">Unassigned</option>
+          {% for t in trainers %}
+          <option value="{{ t.id }}" {% if member and member.trainer_id == t.id %}selected{% endif %}>{{ t.first_name }} {{ t.last_name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group-custom">
+        <label>Join Date</label>
+        <input type="date" name="join_date" class="form-control-custom" value="{{ member.join_date if member else '' }}">
+      </div>
+      <div class="form-group-custom">
+        <label>Status</label>
+        <select name="status" class="form-select-custom">
+          <option value="Active" {% if member and member.status == 'Active' %}selected{% endif %}>Active</option>
+          <option value="Inactive" {% if member and member.status == 'Inactive' %}selected{% endif %}>Inactive</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group-custom">
+      <label>Emergency Contact</label>
+      <input type="text" name="emergency_contact" class="form-control-custom" value="{{ member.emergency_contact if member else '' }}" placeholder="Name and phone number">
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary-custom"><i class="fas fa-save"></i> {{ 'Update' if member else 'Add' }} Member</button>
+      <a href="{{ url_for('members') }}" class="btn btn-outline-custom">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

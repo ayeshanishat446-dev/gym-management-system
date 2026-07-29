@@ -1,0 +1,100 @@
+/* Gym Management System — Client-side JavaScript */
+
+document.addEventListener('DOMContentLoaded', function() {
+
+  // ===== Sidebar toggle (mobile) =====
+  const sidebarToggle = document.getElementById('sidebarToggle');
+  const sidebar = document.getElementById('sidebar');
+  const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+  if (sidebarToggle && sidebar) {
+    sidebarToggle.addEventListener('click', function() {
+      sidebar.classList.toggle('active');
+      if (sidebarOverlay) sidebarOverlay.classList.toggle('active');
+    });
+  }
+
+  if (sidebarOverlay) {
+    sidebarOverlay.addEventListener('click', function() {
+      sidebar.classList.remove('active');
+      sidebarOverlay.classList.remove('active');
+    });
+  }
+
+  // ===== Password visibility toggle (login) =====
+  const passwordToggle = document.getElementById('passwordToggle');
+  const passwordInput = document.getElementById('password');
+
+  if (passwordToggle && passwordInput) {
+    passwordToggle.addEventListener('click', function() {
+      const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+      passwordInput.setAttribute('type', type);
+      const icon = this.querySelector('i');
+      if (icon) {
+        icon.classList.toggle('fa-eye');
+        icon.classList.toggle('fa-eye-slash');
+      }
+    });
+  }
+
+  // ===== Auto-dismiss flash messages after 5 seconds =====
+  const flashMessages = document.querySelectorAll('.flash-msg');
+  flashMessages.forEach(function(msg) {
+    setTimeout(function() {
+      const alert = bootstrap.Alert.getOrCreateInstance(msg);
+      alert.close();
+    }, 5000);
+  });
+
+  // ===== Set today's date for date inputs without values =====
+  const dateInputs = document.querySelectorAll('input[type="date"]');
+  dateInputs.forEach(function(input) {
+    if (!input.value) {
+      const today = new Date().toISOString().split('T')[0];
+      input.value = today;
+    }
+  });
+
+  // ===== Table row hover effect enhancement =====
+  const tableRows = document.querySelectorAll('.table-custom tbody tr');
+  tableRows.forEach(function(row) {
+    row.style.cursor = 'pointer';
+  });
+
+  // ===== Smooth scroll for pagination =====
+  const paginationLinks = document.querySelectorAll('.pagination-custom .page-link');
+  paginationLinks.forEach(function(link) {
+    link.addEventListener('click', function() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+
+  // ===== Form validation enhancement =====
+  const forms = document.querySelectorAll('form[method="POST"]');
+  forms.forEach(function(form) {
+    form.addEventListener('submit', function(e) {
+      const requiredFields = form.querySelectorAll('[required]');
+      let valid = true;
+      requiredFields.forEach(function(field) {
+        if (!field.value.trim()) {
+          valid = false;
+          field.style.borderColor = '#ef4444';
+        } else {
+          field.style.borderColor = '';
+        }
+      });
+      if (!valid) {
+        e.preventDefault();
+      }
+    });
+  });
+
+  // ===== Number input validation =====
+  const numberInputs = document.querySelectorAll('input[type="number"]');
+  numberInputs.forEach(function(input) {
+    input.addEventListener('input', function() {
+      if (this.value < 0) this.value = 0;
+    });
+  });
+
+});

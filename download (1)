@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Attendance — {{ settings.gym_name if settings else 'Gym Management' }}{% endblock %}
+{% block page_title %}Attendance Management{% endblock %}
+
+{% block content %}
+<div class="page-container">
+  <!-- Check-in form -->
+  <div class="checkin-card fade-in-up">
+    <div class="checkin-header">
+      <h5><i class="fas fa-clipboard-check"></i> Record Check-in</h5>
+    </div>
+    <form method="POST" action="{{ url_for('checkin') }}" class="checkin-form">
+      <div class="form-group-custom">
+        <label>Member</label>
+        <select name="member_id" class="form-select-custom" required>
+          <option value="">Select member...</option>
+          {% for m in active_members %}
+          <option value="{{ m.id }}">{{ m.full_name }} — {{ m.phone or m.email or 'N/A' }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group-custom">
+        <label>Date</label>
+        <input type="date" name="attendance_date" class="form-control-custom" value="{{ '' }}">
+      </div>
+      <div class="form-group-custom">
+        <label>Status</label>
+        <select name="status" class="form-select-custom">
+          <option value="Present">Present</option>
+          <option value="Absent">Absent</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary-custom"><i class="fas fa-check"></i> Check In</button>
+    </form>
+  </div>
+
+  <!-- Attendance records -->
+  <div class="table-card fade-in-up" style="--delay: 0.1s; margin-top: 1.5rem;">
+    <div class="table-header">
+      <h5><i class="fas fa-history"></i> Attendance History ({{ pagination.total }})</h5>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-custom">
+        <thead>
+          <tr>
+            <th>Member</th>
+            <th>Date</th>
+            <th>Check In</th>
+            <th>Check Out</th>
+            <th>Status</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in records %}
+          <tr>
+            <td>
+              <div class="member-cell">
+                <div class="member-avatar">{{ (member_cache.get(r.member_id, '?') or '?')[0] }}</div>
+                {{ member_cache.get(r.member_id, 'Unknown') }}
+              </div>
+            </td>
+            <td>{{ r.attendance_date|fmt_date }}</td>
+            <td>{{ r.check_in_time|fmt_date("%I:%M %p") if r.check_in_time else 'N/A' }}</td>
+            <td>{{ r.check_out_time|fmt_date("%I:%M %p") if r.check_out_time else 'N/A' }}</td>
+            <td><span class="badge bg-{{ 'success' if r.status == 'Present' else 'danger' }}">{{ r.status }}</span></td>
+            <td class="text-end">
+              <form method="POST" action="{{ url_for('delete_attendance', attendance_id=r.id) }}" class="d-inline" onsubmit="return confirm('Delete this attendance record?');">
+                <button type="submit" class="btn-icon btn-icon-red" title="Delete"><i class="fas fa-trash"></i></button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="6">
+              <div class="empty-state">
+                <i class="fas fa-clipboard-list"></i>
+                <p>No attendance records yet. Use the form above to check in a member.</p>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if pagination.pages > 1 %}
+    <div class="pagination-bar">
+      <div class="pagination-info">Showing {{ (pagination.page - 1) * pagination.per_page + 1 }} to {{ min(pagination.page * pagination.per_page, pagination.total) }} of {{ pagination.total }} records</div>
+      <nav>
+        <ul class="pagination pagination-custom">
+          <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
+            <a class="page-link" href="{{ url_for('attendance', page=pagination.prev_page) }}"><i class="fas fa-chevron-left"></i></a>
+          </li>
+          {% for p in range(1, pagination.pages + 1) %}
+          <li class="page-item {% if p == pagination.page %}active{% endif %}">
+            <a class="page-link" href="{{ url_for('attendance', page=p) }}">{{ p }}</a>
+          </li>
+          {% endfor %}
+          <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
+            <a class="page-link" href="{{ url_for('attendance', page=pagination.next_page) }}"><i class="fas fa-chevron-right"></i></a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

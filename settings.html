@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% block title %}Reports — {{ settings.gym_name if settings else 'Gym Management' }}{% endblock %}
+{% block page_title %}Reports & Analytics{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+  <!-- Summary cards -->
+  <div class="stats-grid">
+    <div class="stat-card stat-card-blue fade-in-up">
+      <div class="stat-icon"><i class="fas fa-users"></i></div>
+      <div class="stat-info">
+        <span class="stat-label">Total Members</span>
+        <span class="stat-value">{{ total_members }}</span>
+        <span class="stat-sub">{{ total_active }} active</span>
+      </div>
+    </div>
+    <div class="stat-card stat-card-green fade-in-up" style="--delay: 0.05s">
+      <div class="stat-icon"><i class="fas fa-user-tie"></i></div>
+      <div class="stat-info">
+        <span class="stat-label">Active Trainers</span>
+        <span class="stat-value">{{ total_trainers }}</span>
+        <span class="stat-sub">Currently active</span>
+      </div>
+    </div>
+    <div class="stat-card stat-card-gold fade-in-up" style="--delay: 0.1s">
+      <div class="stat-icon"><i class="fas fa-dollar-sign"></i></div>
+      <div class="stat-info">
+        <span class="stat-label">Total Revenue</span>
+        <span class="stat-value">{{ total_revenue|fmt_currency }}</span>
+        <span class="stat-sub">All-time paid</span>
+      </div>
+    </div>
+    <div class="stat-card stat-card-purple fade-in-up" style="--delay: 0.15s">
+      <div class="stat-icon"><i class="fas fa-clipboard-check"></i></div>
+      <div class="stat-info">
+        <span class="stat-label">Total Attendance</span>
+        <span class="stat-value">{{ total_attendance }}</span>
+        <span class="stat-sub">All check-ins</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts -->
+  <div class="charts-row">
+    <div class="chart-card fade-in-up" style="--delay: 0.2s">
+      <div class="chart-header">
+        <h5><i class="fas fa-chart-bar"></i> Revenue (Last 6 Months)</h5>
+      </div>
+      <div class="chart-body">
+        <canvas id="revenueChart"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-card fade-in-up" style="--delay: 0.25s">
+      <div class="chart-header">
+        <h5><i class="fas fa-chart-area"></i> Attendance (Last 7 Days)</h5>
+      </div>
+      <div class="chart-body">
+        <canvas id="attendanceChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-row">
+    <div class="chart-card fade-in-up" style="--delay: 0.3s">
+      <div class="chart-header">
+        <h5><i class="fas fa-chart-pie"></i> Plan Distribution</h5>
+      </div>
+      <div class="chart-body chart-body-small">
+        <canvas id="planChart"></canvas>
+      </div>
+    </div>
+
+    <div class="info-card fade-in-up" style="--delay: 0.35s">
+      <div class="info-header">
+        <h5><i class="fas fa-receipt"></i> Recent Payments</h5>
+      </div>
+      <div class="info-body">
+        {% for p in recent_payments %}
+        <div class="activity-item">
+          <div class="activity-avatar"><i class="fas fa-money-bill-wave"></i></div>
+          <div class="activity-info">
+            <span class="activity-name">{{ member_cache.get(p.member_id, 'Unknown') }}</span>
+            <span class="activity-time">{{ p.payment_date|fmt_date }} · {{ p.receipt_number or '' }}</span>
+          </div>
+          <span class="activity-amount">{{ p.amount|fmt_currency }}</span>
+        </div>
+        {% else %}
+        <div class="empty-state"><i class="fas fa-money-check-alt"></i><p>No recent payments</p></div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const revCtx = document.getElementById('revenueChart');
+  if (revCtx) {
+    new Chart(revCtx, {
+      type: 'bar',
+      data: {
+        labels: {{ rev_labels|tojson }},
+        datasets: [{
+          label: 'Revenue',
+          data: {{ rev_values|tojson }},
+          backgroundColor: '#0d4a8a',
+          borderRadius: 8,
+          maxBarThickness: 50,
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { beginAtZero: true, ticks: { color: '#8a94a6', callback: v => '$' + v }, grid: { color: '#f0f2f5' } },
+          x: { ticks: { color: '#8a94a6' }, grid: { display: false } }
+        }
+      }
+    });
+  }
+
+  const attCtx = document.getElementById('attendanceChart');
+  if (attCtx) {
+    new Chart(attCtx, {
+      type: 'line',
+      data: {
+        labels: {{ att_labels|tojson }},
+        datasets: [{
+          label: 'Check-ins',
+          data: {{ att_values|tojson }},
+          borderColor: '#1a73e8',
+          backgroundColor: 'rgba(26,115,232,0.1)',
+          borderWidth: 3, fill: true, tension: 0.4,
+          pointBackgroundColor: '#1a73e8', pointBorderColor: '#fff', pointBorderWidth: 2, pointRadius: 5,
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { beginAtZero: true, ticks: { precision: 0, color: '#8a94a6' }, grid: { color: '#f0f2f5' } },
+          x: { ticks: { color: '#8a94a6' }, grid: { display: false } }
+        }
+      }
+    });
+  }
+
+  const planCtx = document.getElementById('planChart');
+  if (planCtx) {
+    new Chart(planCtx, {
+      type: 'doughnut',
+      data: {
+        labels: {{ plan_labels|tojson }},
+        datasets: [{
+          data: {{ plan_values|tojson }},
+          backgroundColor: ['#1a73e8', '#0d4a8a', '#f59e0b', '#10b981'],
+          borderWidth: 0,
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false, cutout: '65%',
+        plugins: { legend: { position: 'bottom', labels: { color: '#4a5568', padding: 15, font: { size: 13 } } } }
+      }
+    });
+  }
+</script>
+{% endblock %}

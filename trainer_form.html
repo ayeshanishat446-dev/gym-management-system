@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}{{ member.first_name }} {{ member.last_name }} — Member Details{% endblock %}
+{% block page_title %}Member Details{% endblock %}
+
+{% block content %}
+<div class="form-container fade-in-up">
+  <div class="form-header">
+    <h4><i class="fas fa-user-circle"></i> Member Profile</h4>
+    <a href="{{ url_for('members') }}" class="btn btn-outline-custom btn-sm"><i class="fas fa-arrow-left"></i> Back</a>
+  </div>
+
+  <!-- Member header -->
+  <div class="profile-header">
+    <div class="profile-avatar-large">{{ member.first_name[0] if member.first_name else '?' }}{{ member.last_name[0] if member.last_name else '' }}</div>
+    <div class="profile-info">
+      <h3>{{ member.first_name }} {{ member.last_name }}</h3>
+      <div class="profile-badges">
+        <span class="badge bg-{{ 'success' if member.status == 'Active' else 'secondary' }}">{{ member.status }}</span>
+        <span class="badge bg-primary">{{ member.plan.name if member.plan else 'No Plan' }}</span>
+      </div>
+    </div>
+    <div class="profile-actions">
+      <a href="{{ url_for('edit_member', member_id=member.id) }}" class="btn btn-primary-custom btn-sm"><i class="fas fa-edit"></i> Edit</a>
+    </div>
+  </div>
+
+  <!-- Details grid -->
+  <div class="details-grid">
+    <div class="detail-item">
+      <span class="detail-label"><i class="fas fa-envelope"></i> Email</span>
+      <span class="detail-value">{{ member.email or 'N/A' }}</span>
+    </div>
+    <div class="detail-item">
+      <span class="detail-label"><i class="fas fa-phone"></i> Phone</span>
+      <span class="detail-value">{{ member.phone or 'N/A' }}</span>
+    </div>
+    <div class="detail-item">
+      <span class="detail-label"><i class="fas fa-venus-mars"></i> Gender</span>
+      <span class="detail-value">{{ member.gender or 'N/A' }}</span>
+    </div>
+    <div class="detail-item">
+      <span class="detail-label"><i class="fas fa-birthday-cake"></i> Date of Birth</span>
+      <span class="detail-value">{{ member.date_of_birth|fmt_date if member.date_of_birth else 'N/A' }}</span>
+    </div>
+    <div class="detail-item">
+      <span class="detail-label"><i class="fas fa-map-marker-alt"></i> Address</span>
+      <span class="detail-value">{{ member.address or 'N/A' }}</span>
+    </div>
+    <div class="detail-item">
+      <span class="detail-label"><i class="fas fa-user-tie"></i> Trainer</span>
+      <span class="detail-value">{{ (member.trainer.first_name ~ ' ' ~ member.trainer.last_name) if member.trainer else 'Unassigned' }}</span>
+    </div>
+    <div class="detail-item">
+      <span class="detail-label"><i class="fas fa-calendar-alt"></i> Join Date</span>
+      <span class="detail-value">{{ member.join_date|fmt_date }}</span>
+    </div>
+    <div class="detail-item">
+      <span class="detail-label"><i class="fas fa-phone-alt"></i> Emergency Contact</span>
+      <span class="detail-value">{{ member.emergency_contact or 'N/A' }}</span>
+    </div>
+  </div>
+
+  <!-- Attendance history -->
+  <div class="section-divider">
+    <h5><i class="fas fa-clipboard-check"></i> Recent Attendance</h5>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-custom">
+      <thead>
+        <tr><th>Date</th><th>Check In</th><th>Check Out</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        {% for a in attendance %}
+        <tr>
+          <td>{{ a.attendance_date|fmt_date }}</td>
+          <td>{{ a.check_in_time|fmt_date("%I:%M %p") if a.check_in_time else 'N/A' }}</td>
+          <td>{{ a.check_out_time|fmt_date("%I:%M %p") if a.check_out_time else 'N/A' }}</td>
+          <td><span class="badge bg-{{ 'success' if a.status == 'Present' else 'danger' }}">{{ a.status }}</span></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" class="text-center text-muted py-3">No attendance records</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Payment history -->
+  <div class="section-divider">
+    <h5><i class="fas fa-money-bill-wave"></i> Payment History</h5>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-custom">
+      <thead>
+        <tr><th>Receipt #</th><th>Date</th><th>Amount</th><th>Method</th><th>Status</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for p in payments %}
+        <tr>
+          <td>{{ p.receipt_number or 'N/A' }}</td>
+          <td>{{ p.payment_date|fmt_date }}</td>
+          <td>{{ p.amount|fmt_currency }}</td>
+          <td>{{ p.payment_method }}</td>
+          <td><span class="badge bg-{{ 'success' if p.payment_status == 'Paid' else 'warning' }}">{{ p.payment_status }}</span></td>
+          <td><a href="{{ url_for('view_payment', payment_id=p.id) }}" class="btn-icon btn-icon-blue" title="View Receipt"><i class="fas fa-receipt"></i></a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-center text-muted py-3">No payment records</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

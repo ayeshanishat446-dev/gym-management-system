@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Membership Plans — {{ settings.gym_name if settings else 'Gym Management' }}{% endblock %}
+{% block page_title %}Membership Plans{% endblock %}
+
+{% block content %}
+<div class="page-container">
+  <div class="action-bar fade-in-up">
+    <div class="action-bar-left">
+      <h5><i class="fas fa-id-card"></i> Membership Plans</h5>
+    </div>
+    <div class="action-bar-right">
+      <a href="{{ url_for('add_plan') }}" class="btn btn-primary-custom"><i class="fas fa-plus"></i> Add Plan</a>
+    </div>
+  </div>
+
+  <div class="plans-grid">
+    {% for p in plans %}
+    <div class="plan-card fade-in-up" style="--delay: {{ (loop.index0 * 0.1)|default(0) }}s">
+      <div class="plan-card-header plan-{{ loop.index0 % 3 }}">
+        <div class="plan-icon"><i class="fas fa-{{ 'dumbbell' if 'Basic' in p.name else ('crown' if 'VIP' in p.name else 'star') }}"></i></div>
+        <h4>{{ p.name }}</h4>
+      </div>
+      <div class="plan-card-body">
+        <div class="plan-price">
+          <span class="price-amount">{{ p.price|fmt_currency }}</span>
+          <span class="price-period">/ {{ p.duration_months }} month{{ 's' if p.duration_months != 1 else '' }}</span>
+        </div>
+        <p class="plan-desc">{{ p.description or 'No description' }}</p>
+        <div class="plan-features">
+          {% if p.features %}
+          {% for feature in p.features.split(';') %}
+          <div class="plan-feature-item" {% if not feature.strip() %}style="display:none;"{% endif %}>
+            <i class="fas fa-check-circle"></i> {{ feature.strip() }}
+          </div>
+          {% endfor %}
+          {% endif %}
+        </div>
+        <div class="plan-stats">
+          <span><i class="fas fa-users"></i> {{ p.members|length }} members</span>
+        </div>
+      </div>
+      <div class="plan-card-footer">
+        <a href="{{ url_for('edit_plan', plan_id=p.id) }}" class="btn btn-outline-custom btn-sm"><i class="fas fa-edit"></i> Edit</a>
+        <form method="POST" action="{{ url_for('delete_plan', plan_id=p.id) }}" onsubmit="return confirm('Delete plan {{ p.name }}? Members on this plan will be unassigned.');">
+          <button type="submit" class="btn btn-outline-danger btn-sm"><i class="fas fa-trash"></i> Delete</button>
+        </form>
+      </div>
+    </div>
+    {% else %}
+    <div class="empty-state full-width">
+      <i class="fas fa-id-card"></i>
+      <p>No membership plans yet. Add your first plan to get started.</p>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
